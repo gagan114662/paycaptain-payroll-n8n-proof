@@ -1,0 +1,31 @@
+{
+  "status": "READY_FOR_PAID_MILESTONE",
+  "category": "payroll_contribution_review",
+  "urgency": "high",
+  "deliverables": [
+    "Inbound payroll request intake",
+    "Sensitive-data minimization",
+    "Urgency and category scoring",
+    "Operator task creation",
+    "Slack alert with masked context",
+    "Audit log and QA stop conditions"
+  ],
+  "approval_gates": [
+    "Human payroll operator review before record changes",
+    "Human approval before employee or employer outbound message",
+    "Credential and sandbox check before production activation"
+  ],
+  "qa_checks": [
+    "Missing employer_id blocks workflow",
+    "Missing pay_run_id blocks workflow",
+    "High-risk pension/contribution terms force manual review",
+    "Slack payload excludes full employee identifiers",
+    "No payroll-write node is active by default"
+  ],
+  "pilot_price_recommendation": {
+    "currency": "USD",
+    "amount": 450,
+    "reason": "Payroll workflows need stronger QA/audit boundaries than generic lead-routing automations."
+  }
+}
+

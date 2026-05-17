@@ -1,0 +1,13 @@
+{
+  "request_id": "PAY-OPS-001",
+  "source": "support inbox",
+  "request": "An employer says an employee's pension contribution looks wrong on this pay run and needs urgent review before payroll closes.",
+  "available_fields": ["employer_id", "pay_run_id", "request_text", "sender_email"],
+  "sensitive_boundaries": [
+    "Do not change payroll records automatically",
+    "Do not email employee without payroll operator review",
+    "Do not include full employee identifiers in Slack"
+  ],
+  "success_metric": "Urgent payroll risk reaches the right operator with enough context to review, without leaking sensitive details."
+}
+

@@ -1,0 +1,64 @@
+{
+  "name": "PayCaptain - Payroll Ops Triage Proof",
+  "active": false,
+  "nodes": [
+    {
+      "id": "support-intake",
+      "name": "Support Inbox Intake",
+      "type": "n8n-nodes-base.webhook",
+      "position": [0, 0],
+      "parameters": {
+        "path": "paycaptain-payroll-triage",
+        "method": "POST"
+      }
+    },
+    {
+      "id": "classify-risk",
+      "name": "Classify Payroll Risk",
+      "type": "n8n-nodes-base.code",
+      "position": [240, 0],
+      "parameters": {
+        "jsCode": "const text = String($json.request || '').toLowerCase(); const highRisk = /pension|contribution|tax|deduction|pay run/.test(text); return [{ json: { category: highRisk ? 'payroll_contribution_review' : 'general_payroll_request', urgency: highRisk ? 'high' : 'normal', maskedSummary: text.slice(0, 180), requiresHumanReview: true } }];"
+      }
+    },
+    {
+      "id": "manual-review",
+      "name": "Manual Review Required",
+      "type": "n8n-nodes-base.if",
+      "position": [480, 0],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [
+            {
+              "leftValue": "={{$json.requiresHumanReview}}",
+              "operation": "equals",
+              "rightValue": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "audit-safe-alert",
+      "name": "Audit-Safe Operator Alert",
+      "type": "n8n-nodes-base.code",
+      "position": [720, 0],
+      "parameters": {
+        "jsCode": "return [{ json: { status: 'READY_FOR_OPERATOR_REVIEW', category: $json.category, urgency: $json.urgency, alert: $json.maskedSummary, blockedActions: ['payroll write','employee email','employer email'] } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Support Inbox Intake": {
+      "main": [[{ "node": "Classify Payroll Risk", "type": "main", "index": 0 }]]
+    },
+    "Classify Payroll Risk": {
+      "main": [[{ "node": "Manual Review Required", "type": "main", "index": 0 }]]
+    },
+    "Manual Review Required": {
+      "main": [[{ "node": "Audit-Safe Operator Alert", "type": "main", "index": 0 }]]
+    }
+  }
+}
+
